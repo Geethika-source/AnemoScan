@@ -1,0 +1,57 @@
+01_Raw_Data/
+03_Scientific_References/
+04_Preprocessed_Data/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Dataset files
+*.csv
+*.xlsx
+*.xls
+*.xpt
+*.xpt.txt
+*.parquet
+*.feather
+*.sas7bdat
+*.db
+*.sqlite
+*.sqlite3
+
+# Research papers and backups
+*.pdf
+*.zip
+*.7z
+*.rar
+
+# Trained machine learning models
+*.pkl
+*.pickle
+*.joblib
+*.h5
+*.keras
+*.onnx
+*.pt
+*.pth
+
+# Credentials and secrets
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Python and development files
+*.pyc
+.pytest_cache/
+.mypy_cache/
+venv/
+.vscode/
+node_modules/
+dist/
+build/
+
+# Operating system files
+Thumbs.db
+.DS_Store
