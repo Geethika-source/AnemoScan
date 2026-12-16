@@ -27,3 +27,21 @@ class ReportInput(ExtendedInput):
 @app.post('/report')
 def report(data: ReportInput):
     return Response(make_report(data, screening(data)), media_type='application/pdf', headers={'Content-Disposition':'attachment; filename=AnemoScan_Report.pdf','Cache-Control':'no-store'})
+
+# Production same-origin API; original routes remain available for local Vite.
+app.add_api_route('/api/screen', screening, methods=['POST'], include_in_schema=False)
+app.add_api_route('/api/report', report, methods=['POST'], include_in_schema=False)
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+@app.get('/ready')
+def ready():
+    try:
+        load_bundle()
+        return {'status':'ready'}
+    except Exception:
+        return JSONResponse({'status':'model unavailable'}, status_code=503)
+
+frontend = Path(__file__).resolve().parents[1] / 'static'
+if frontend.is_dir():
+    app.mount('/', StaticFiles(directory=frontend, html=True), name='frontend')
