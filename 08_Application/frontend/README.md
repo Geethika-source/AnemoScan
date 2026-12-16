@@ -1,0 +1,2 @@
+# AnemoScan frontend v0.1.0
+Batch 1 foundation. Run npm.cmd install, npm.cmd run build, npm.cmd run dev on Windows. Open the URL printed by Vite. No patient data persistence, no authentication, no API calls in this batch. Screening, results, recommendations and PDF are pending. Name is optional and held in React memory. CSS is used directly for the foundation; Tailwind and shadcn are not installed yet.
