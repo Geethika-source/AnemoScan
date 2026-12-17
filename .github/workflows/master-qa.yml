@@ -1,6 +1,7 @@
 name: master-qa
 on:
   push:
+    branches-ignore: [qa/security-verification]
   pull_request:
   workflow_dispatch:
 permissions:

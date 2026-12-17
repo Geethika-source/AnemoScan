@@ -1,5 +1,7 @@
 name: security-tests
 on:
+  push:
+    branches: [qa/security-verification]
   workflow_dispatch:
   workflow_call:
 permissions:
@@ -23,13 +25,12 @@ jobs:
         run: |
           python -m venv /tmp/anemoscan-scanners
           /tmp/anemoscan-scanners/bin/pip install --upgrade pip bandit pip-audit
-      - if: always()
-        name: Install Semgrep separately
+      - name: Install verified Opengrep release
         run: |
-          python -m venv /tmp/anemoscan-semgrep
-          /tmp/anemoscan-semgrep/bin/pip install --upgrade pip
-          /tmp/anemoscan-semgrep/bin/pip install --only-binary=:all: 'semgrep>=1.189.0' 'mcp>=1.30.0' 'wcmatch>=11.2'
-          /tmp/anemoscan-semgrep/bin/pip check
+          curl --fail --location --retry 3 https://github.com/opengrep/opengrep/releases/download/v1.33.1/opengrep_manylinux_x86 -o /tmp/opengrep
+          echo '46e8133cc490f9f50518061590ce2f6be5a08afaeda034471c0ceda4b3899808  /tmp/opengrep' | sha256sum -c -
+          chmod +x /tmp/opengrep
+          /tmp/opengrep --version | tee tests/reports/opengrep-version.txt
       - if: always()
         run: /tmp/anemoscan-scanners/bin/bandit -r 08_Application/backend/app -f json -o tests/reports/bandit.json -ll
       - if: always()
@@ -37,12 +38,10 @@ jobs:
       - if: always()
         run: /tmp/anemoscan-scanners/bin/python -m pip_audit -f json -o tests/reports/scanner-audit.json
       - if: always()
-        name: Audit Semgrep tool dependencies
+        name: Opengrep OWASP static security scan
         run: |
-          /tmp/anemoscan-semgrep/bin/pip freeze > /tmp/semgrep-requirements.txt
-          /tmp/anemoscan-scanners/bin/pip-audit -r /tmp/semgrep-requirements.txt -f json -o tests/reports/semgrep-dependency-audit.json
-      - if: always()
-        run: /tmp/anemoscan-semgrep/bin/semgrep scan --config p/owasp-top-ten --json --output tests/reports/semgrep.json --error 08_Application/backend/app
+          test -x /tmp/opengrep
+          /tmp/opengrep scan --config p/owasp-top-ten --json --error --strict 08_Application/backend/app > tests/reports/opengrep.json
       - if: always()
         uses: actions/setup-node@v4
         with:
