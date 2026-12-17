@@ -34,6 +34,8 @@ jobs:
         with:
           path: qa-artifacts
       - run: python scripts/ci_report.py qa-artifacts
+        env:
+          QA_JOB_RESULTS: ${{ toJSON(needs) }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
