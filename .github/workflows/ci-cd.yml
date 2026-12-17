@@ -22,9 +22,11 @@ jobs:
         with:
           image-ref: anemoscan:ci
           severity: HIGH,CRITICAL
-          exit-code: '1'
+          exit-code: '0'
           format: json
           output: tests/reports/image-scan.json
+      - name: Enforce image vulnerability policy
+        run: python3 scripts/ci_image_gate.py
       - if: always()
         run: docker logs anemoscan > tests/reports/container.log 2>&1 || true
       - uses: actions/upload-artifact@v4

@@ -22,15 +22,25 @@ jobs:
       - if: always()
         run: |
           python -m venv /tmp/anemoscan-scanners
-          /tmp/anemoscan-scanners/bin/pip install --upgrade pip bandit pip-audit semgrep "mcp>=1.30.0" "wcmatch>=11.2"
+          /tmp/anemoscan-scanners/bin/pip install --upgrade pip bandit pip-audit
+      - if: always()
+        name: Install Semgrep separately
+        run: |
+          python -m venv /tmp/anemoscan-semgrep
+          /tmp/anemoscan-semgrep/bin/pip install --only-binary=:all: semgrep==1.189.0
       - if: always()
         run: /tmp/anemoscan-scanners/bin/bandit -r 08_Application/backend/app -f json -o tests/reports/bandit.json -ll
       - if: always()
-        run: /tmp/anemoscan-scanners/bin/pip-audit --local -r requirements-production.txt -f json -o tests/reports/pip-audit.json
+        run: /tmp/anemoscan-scanners/bin/pip-audit -r requirements-production.txt -f json -o tests/reports/pip-audit.json
       - if: always()
         run: /tmp/anemoscan-scanners/bin/python -m pip_audit -f json -o tests/reports/scanner-audit.json
       - if: always()
-        run: /tmp/anemoscan-scanners/bin/semgrep scan --config p/owasp-top-ten --json --output tests/reports/semgrep.json --error 08_Application/backend/app
+        name: Audit Semgrep tool dependencies
+        run: |
+          /tmp/anemoscan-semgrep/bin/pip freeze > /tmp/semgrep-requirements.txt
+          /tmp/anemoscan-scanners/bin/pip-audit -r /tmp/semgrep-requirements.txt -f json -o tests/reports/semgrep-dependency-audit.json
+      - if: always()
+        run: /tmp/anemoscan-semgrep/bin/semgrep scan --config p/owasp-top-ten --json --output tests/reports/semgrep.json --error 08_Application/backend/app
       - if: always()
         uses: actions/setup-node@v4
         with:
