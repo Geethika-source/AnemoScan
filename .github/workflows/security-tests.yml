@@ -1,0 +1,56 @@
+name: security-tests
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-production.txt -r requirements-qa.txt
+      - run: mkdir -p tests/reports
+      - run: python -m pytest tests/api/test_security.py tests/api/test_security_extended.py -q --html=tests/reports/security.html --self-contained-html --junitxml=tests/reports/security.xml
+      - if: always()
+        run: pip install bandit pip-audit semgrep
+      - if: always()
+        run: bandit -r 08_Application/backend/app -f json -o tests/reports/bandit.json -ll
+      - if: always()
+        run: pip-audit -f json -o tests/reports/pip-audit.json
+      - if: always()
+        run: semgrep scan --config p/owasp-top-ten --json --output tests/reports/semgrep.json --error 08_Application/backend/app
+      - if: always()
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - if: always()
+        run: npm ci && npm audit --audit-level=high --json > ../../tests/reports/npm-audit.json
+        working-directory: 08_Application/frontend
+      - if: always()
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: json
+          output: tests/reports/trivy.json
+      - if: always()
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -v "$PWD/tests/reports:/reports" ghcr.io/gitleaks/gitleaks:v8.30.1 dir /repo --redact --report-format json --report-path /reports/gitleaks.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-tests-reports
+          path: |
+            tests/reports/
+            tests/screenshots/
+          retention-days: 30

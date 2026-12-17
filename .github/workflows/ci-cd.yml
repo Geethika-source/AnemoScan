@@ -1,0 +1,37 @@
+name: ci-cd
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: mkdir -p tests/reports
+      - run: docker build -t anemoscan:ci .
+      - run: |
+          docker run -d --name anemoscan -p 10000:10000 anemoscan:ci
+          for i in {1..60}; do curl -fsS http://127.0.0.1:10000/ready && exit 0; sleep 2; done
+          exit 1
+      - uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: anemoscan:ci
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: json
+          output: tests/reports/image-scan.json
+      - if: always()
+        run: docker logs anemoscan > tests/reports/container.log 2>&1 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-cd-reports
+          path: |
+            tests/reports/
+            tests/screenshots/
+          retention-days: 30

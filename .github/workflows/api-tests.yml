@@ -1,0 +1,28 @@
+name: api-tests
+on:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-production.txt -r requirements-qa.txt
+      - run: mkdir -p tests/reports
+      - run: python -m pytest tests/api/test_anemoscan_api.py -q --html=tests/reports/api.html --self-contained-html --junitxml=tests/reports/api.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: api-tests-reports
+          path: |
+            tests/reports/
+            tests/screenshots/
+          retention-days: 30

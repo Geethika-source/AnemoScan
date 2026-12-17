@@ -19,4 +19,6 @@ USER appuser
 WORKDIR /srv/anemoscan/08_Application/backend
 RUN python -c "from app.btt import load_bundle; load_bundle()"
 EXPOSE 10000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:' + os.getenv('PORT', '10000') + '/ready', timeout=3).close()" || exit 1
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1 --no-access-log"]

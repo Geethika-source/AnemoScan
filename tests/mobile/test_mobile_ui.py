@@ -16,8 +16,26 @@ def driver():
         yield d
     finally: d.quit()
 
-def button(d,text):
-    return WebDriverWait(d,20).until(EC.element_to_be_clickable((By.XPATH,f"//button[normalize-space(.)='{text}']")))
+def button(d, text):
+    if text in ('Continue', 'Back', 'Review information'):
+        d.execute_script(
+            "if(document.activeElement) document.activeElement.blur();"
+        )
+
+    locator = (By.XPATH, f"//button[normalize-space(.)='{text}']")
+
+    element = WebDriverWait(d, 20).until(
+        EC.element_to_be_clickable(locator)
+    )
+
+    d.execute_script(
+        "arguments[0].scrollIntoView({block:'center', inline:'nearest'});",
+        element
+    )
+
+    return WebDriverWait(d, 20).until(
+        EC.element_to_be_clickable(locator)
+    )
 def start(d):
     d.get(BASE_URL)
     WebDriverWait(d,180).until(EC.visibility_of_element_located((By.CSS_SELECTOR,'#name')))

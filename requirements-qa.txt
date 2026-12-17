@@ -1,0 +1,6 @@
+pytest==9.2.0
+pytest-html==4.2.0
+selenium==4.55.0
+Appium-Python-Client==6.7.9
+httpx==0.29.0
+openpyxl
