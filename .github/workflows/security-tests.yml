@@ -27,7 +27,9 @@ jobs:
         name: Install Semgrep separately
         run: |
           python -m venv /tmp/anemoscan-semgrep
-          /tmp/anemoscan-semgrep/bin/pip install --only-binary=:all: semgrep==1.189.0
+          /tmp/anemoscan-semgrep/bin/pip install --upgrade pip
+          /tmp/anemoscan-semgrep/bin/pip install --only-binary=:all: 'semgrep>=1.189.0' 'mcp>=1.30.0' 'wcmatch>=11.2'
+          /tmp/anemoscan-semgrep/bin/pip check
       - if: always()
         run: /tmp/anemoscan-scanners/bin/bandit -r 08_Application/backend/app -f json -o tests/reports/bandit.json -ll
       - if: always()
