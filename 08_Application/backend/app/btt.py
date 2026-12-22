@@ -25,7 +25,7 @@ def load_bundle():
     return b
 
 def btt_screen(x):
-    result = {'status':'not_evaluated','probability':None,'classification':None,'notice':'Research BTT screening only; not diagnostic. HPLC-normal comparator is not confirmed iron deficiency. Pregnancy eligibility in training was unverified; no external validation.'}
+    result = {'status':'not_evaluated','probability':None,'classification':None,'notice':'BTT screening requires confirmation. Model limitations: no external validation; pregnancy eligibility in training was unverified; HPLC-normal controls were not confirmed to have iron deficiency.'}
     if not (18 <= x.age_years <= 65 and x.sex in ('male','female') and x.pregnancy == 'no'):
         return dict(result, reason='Outside supported population or pregnancy status unknown.')
     values = {f:getattr(x,f) for f in FEATURES}

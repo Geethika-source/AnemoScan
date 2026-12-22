@@ -38,9 +38,9 @@ def screen(x: ScreeningInput):
     severity='undetermined'
     if limits and h>0:
         severity='not_anemic' if h>=Decimal(str(limits[0])) else 'mild' if h>=Decimal(str(limits[1])) else 'moderate' if h>=Decimal(str(limits[2])) else 'severe'
-    reason=' '.join(([reason] if reason else [])+(['Provisional assessment.'] if provisional else [])+notes) or None
+    reason=' '.join(([reason] if reason else [])+notes) or None
     adjustment={'measured_g_dl':x.hemoglobin,'adjusted_g_dl':float(h) if h>0 else None,'smoking_subtracted_g_dl':float(smoking) if smoking is not None else None,'provisional':provisional or h<=0}
     morphology='undetermined'
     if x.mcv is not None and 18<=a<=65 and x.pregnancy!='yes' and (x.sex=='male' or x.pregnancy=='no'):
         morphology='microcytic' if x.mcv<80 else 'macrocytic' if x.mcv>100 else 'normocytic'
-    return {'severity':severity,'hemoglobin_adjustment':adjustment,'hemoglobin_cutoffs_g_dl':limits,'mcv_pattern':morphology,'limitation':reason,'model_status':'not_integrated','notice':'Research prototype; not a diagnosis. Seek professional interpretation.','source':'https://www.who.int/publications/i/item/9789240088542'}
+    return {'severity':severity,'hemoglobin_adjustment':adjustment,'hemoglobin_cutoffs_g_dl':limits,'mcv_pattern':morphology,'limitation':reason,'model_status':'not_integrated','notice':'Screening findings require clinical interpretation.','source':'https://www.who.int/publications/i/item/9789240088542'}

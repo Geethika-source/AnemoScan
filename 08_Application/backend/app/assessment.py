@@ -57,5 +57,5 @@ def assess(x, result):
     if iron['status']=='low_ferritin_supports_iron_deficiency': next_steps.append('Discuss low ferritin and possible causes with a clinician. Do not start iron supplements solely on this screening result.')
     if result.get('btt_screening',{}).get('classification')=='screen_positive': next_steps.append('Discuss confirmatory hemoglobin analysis with a clinician; screening does not establish carrier status.')
     if not next_steps: next_steps.append('Review findings with a healthcare professional, especially if symptoms persist.')
-    result.update(iron_assessment=iron,clinical_findings=findings,suggested_next_steps=next_steps,urgent_symptoms=urgent,ml02_status='withheld_research_only')
+    result.update(iron_assessment=iron,clinical_findings=findings,suggested_next_steps=next_steps,urgent_symptoms=urgent)
     return result

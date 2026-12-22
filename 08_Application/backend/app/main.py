@@ -1,4 +1,5 @@
-from pydantic import Field
+from pydantic import Field, BaseModel
+from datetime import date as Date
 from fastapi import FastAPI
 from .clinical import screen
 from .btt import btt_screen, load_bundle
@@ -11,7 +12,7 @@ def health():
         status='loaded'
     except Exception:
         status='unavailable'
-    return {'status':'ok','model_status':status,'ml02_status':'withheld_research_only'}
+    return {'status':'ok','model_status':status}
 @app.post('/screen')
 def screening(data: ExtendedInput):
     result=screen(data)
@@ -23,6 +24,7 @@ from fastapi.responses import Response
 from .report import make_report
 class ReportInput(ExtendedInput):
     name: str = Field(default='', max_length=80)
+    test_date: Date | None = None
 
 @app.post('/report')
 def report(data: ReportInput):
@@ -41,6 +43,21 @@ def ready():
         return {'status':'ready'}
     except Exception:
         return JSONResponse({'status':'model unavailable'}, status_code=503)
+
+class ComparisonInput(BaseModel):
+    kind: str = Field(max_length=20)
+    name: str = Field(max_length=80)
+    date: Date
+    rows: list[list[str]] = Field(max_length=20)
+    notes: list[str] = Field(max_length=20)
+
+@app.post('/api/comparison-report')
+def comparison_report(data: ComparisonInput):
+    from fastapi import HTTPException
+    from .report import make_comparison_report
+    if data.kind not in ('AnemoTrack','AnemoCompare') or not data.rows or any(len(row)>8 or any(len(c)>500 for c in row) for row in data.rows) or any(len(n)>1000 for n in data.notes):
+        raise HTTPException(422,'Invalid comparison report')
+    return Response(make_comparison_report(data),media_type='application/pdf',headers={'Cache-Control':'no-store','Content-Disposition':'attachment; filename=Comparison_Report.pdf'})
 
 frontend = Path(__file__).resolve().parents[1] / 'static'
 if frontend.is_dir():
