@@ -59,6 +59,28 @@ def comparison_report(data: ComparisonInput):
         raise HTTPException(422,'Invalid comparison report')
     return Response(make_comparison_report(data),media_type='application/pdf',headers={'Cache-Control':'no-store','Content-Disposition':'attachment; filename=Comparison_Report.pdf'})
 
+from fastapi import Request, HTTPException
+from starlette.concurrency import run_in_threadpool
+from .extract_report import extract
+import asyncio
+_extract_lock = asyncio.Lock()
+@app.post('/extract-report')
+@app.post('/api/extract-report')
+async def extract_report(request: Request):
+    if _extract_lock.locked():
+        raise HTTPException(429, 'Another report is being processed. Try again.')
+    async with _extract_lock:
+        data=bytearray()
+        async for chunk in request.stream():
+            if len(data)+len(chunk)>8*1024*1024:
+                raise HTTPException(413,'Report exceeds 8 MB.')
+            data.extend(chunk)
+        try:
+            result=await run_in_threadpool(extract,bytes(data))
+        except Exception:
+            raise HTTPException(422,'Unable to read report. Use manual entry or a clear, unlocked PDF/image (maximum 10 pages).')
+        return JSONResponse(result,headers={'Cache-Control':'no-store'})
+
 frontend = Path(__file__).resolve().parents[1] / 'static'
 if frontend.is_dir():
     app.mount('/', StaticFiles(directory=frontend, html=True), name='frontend')

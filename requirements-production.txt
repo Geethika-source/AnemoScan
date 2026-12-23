@@ -18,3 +18,5 @@ plotly==7.2.0
 graphviz==0.21
 six==1.17.0
 pillow==13.0.0
+
+PyMuPDF==1.26.7
